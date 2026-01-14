@@ -1,34 +1,44 @@
-import { InjectRepository } from '@mikro-orm/nestjs';
-import { EntityManager } from '@mikro-orm/postgresql';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateTeamDto } from './dto/create-team.dto';
 import { Team } from './entities/team.entity';
-import { TeamRepository } from './team.repository';
+import { InjectRepository } from '@mikro-orm/nestjs';
+import { EntityManager, EntityRepository } from '@mikro-orm/core';
 
 @Injectable()
 export class TeamService {
   constructor(
     @InjectRepository(Team)
-    private readonly teamRepository: TeamRepository,
+    private readonly teamRepository: EntityRepository<Team>,
     private readonly em: EntityManager,
   ) {}
 
-  create() {
-    return 'This action adds a new team';
+  async create(team: CreateTeamDto) {
+    const newTeam = this.teamRepository.create(team)
+    await this.em.persist(newTeam).flush();
+    return team;
   }
 
-  findAll() {
+  async findAll() {
     return this.teamRepository.findAll();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} team`;
+  async findOne(id: string) {
+    const team = await this.teamRepository.findOne({
+      id,
+    });
+
+    if (!team) {
+      throw new NotFoundException();
+    }
+
+    return team;
   }
 
-  update(id: number) {
+  async update(id: number) {
     return `This action updates a #${id} team`;
   }
 
-  remove(id: number) {
+  async remove(id: number) {
     return `This action removes a #${id} team`;
   }
 }

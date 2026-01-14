@@ -1,18 +1,30 @@
 import {
+  BeforeCreate,
   Collection,
   Entity,
   EntityRepositoryType,
   OneToMany,
+  OptionalProps,
+  PrimaryKey,
   Property,
 } from '@mikro-orm/core';
 import slug from 'slug';
-import { BaseEntity } from '../../shared/entities/base.entity';
 import { User } from '../../user/entities/user.entity';
 import { TeamRepository } from '../team.repository';
 
 @Entity({ repository: () => TeamRepository })
-export class Team extends BaseEntity {
+export class Team {
   [EntityRepositoryType]?: TeamRepository;
+  [OptionalProps]?: 'createdAt' | 'updatedAt' | 'slug' | 'color' | 'logo';
+  
+  @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
+  id!: string;
+
+  @Property()
+  createdAt = new Date();
+
+  @Property({ onUpdate: () => new Date() })
+  updatedAt = new Date();
 
   @Property({ unique: true })
   slug!: string;
@@ -21,19 +33,16 @@ export class Team extends BaseEntity {
   name!: string;
 
   @Property()
-  color: string;
+  color: string = '#FFFFFF';
 
   @Property({ nullable: true })
-  logo: string;
+  logo: string = 'images/placeholder.png';
 
-  @OneToMany(() => User, (user) => user.team)
+  @OneToMany(() => User, user => user.team, { hidden: true })
   users = new Collection<User>(this);
 
-  constructor(name: string) {
-    super();
-    this.name = name;
-    this.slug = slug(name, { lower: true });
-    this.color = '#FFFFFF';
-    this.logo = 'images/placeholder.png';
+  @BeforeCreate()
+  generateSlug() {
+    this.slug = slug(this.name, { lower: true });
   }
 }

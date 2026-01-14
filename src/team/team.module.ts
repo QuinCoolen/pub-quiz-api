@@ -5,7 +5,7 @@ import { TeamController } from './team.controller';
 import { TeamService } from './team.service';
 
 @Module({
-  imports: [MikroOrmModule.forFeature([Team])],
+  imports: [MikroOrmModule.forFeature({ entities: [Team] })],
   controllers: [TeamController],
   providers: [TeamService],
 })

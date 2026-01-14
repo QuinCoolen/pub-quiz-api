@@ -1,13 +1,14 @@
-import { Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { TeamService } from './team.service';
+import { CreateTeamDto } from './dto/create-team.dto';
 
 @Controller('team')
 export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
   @Post()
-  create() {
-    return this.teamService.create();
+  async create(@Body() createTeamDto: CreateTeamDto) {
+    return this.teamService.create(createTeamDto);
   }
 
   @Get()
@@ -17,7 +18,7 @@ export class TeamController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.teamService.findOne(+id);
+    return this.teamService.findOne(id);
   }
 
   @Patch(':id')

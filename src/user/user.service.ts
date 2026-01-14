@@ -1,18 +1,17 @@
 import { EntityManager } from '@mikro-orm/core';
-import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable } from '@nestjs/common';
-import { User } from './entities/user.entity';
 import { UserRepository } from './user.repository';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UserService {
   constructor(
-    @InjectRepository(User)
     private readonly teamRepository: UserRepository,
     private readonly em: EntityManager,
   ) {}
 
-  create() {
+  create(createUserDto: CreateUserDto) {
     return 'This action adds a new user';
   }
 
@@ -24,7 +23,7 @@ export class UserService {
     return `This action returns a #${id} user`;
   }
 
-  update(id: number) {
+  update(id: number, updateUserDto: UpdateUserDto) {
     return `This action updates a #${id} user`;
   }
 
