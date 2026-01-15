@@ -1,10 +1,10 @@
 import { EntityManager, wrap } from '@mikro-orm/core';
+import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { UserRepository } from './user.repository';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
-import { InjectRepository } from '@mikro-orm/nestjs';
+import { UserRepository } from './user.repository';
 
 @Injectable()
 export class UserService {
@@ -15,7 +15,7 @@ export class UserService {
   ) {}
 
   async create(user: CreateUserDto) {
-    const newUser = this.userRepository.create(user)
+    const newUser = this.userRepository.create(user);
     await this.em.persist(newUser).flush();
     return newUser;
   }
@@ -51,7 +51,7 @@ export class UserService {
   }
 
   async update(id: string, user: UpdateUserDto) {
-    const exisitingUser = await this.userRepository.findOne({ id })
+    const exisitingUser = await this.userRepository.findOne({ id });
 
     if (!exisitingUser) {
       throw new NotFoundException();

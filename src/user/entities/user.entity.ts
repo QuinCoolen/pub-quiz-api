@@ -22,7 +22,7 @@ export class User {
 
   @Property({ onUpdate: () => new Date() })
   updatedAt = new Date();
-  
+
   @Property()
   username!: string;
 

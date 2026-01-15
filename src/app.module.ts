@@ -1,17 +1,13 @@
 import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { MikroORM } from '@mikro-orm/postgresql';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TeamModule } from './team/team.module';
 import { UserModule } from './user/user.module';
-import { MikroORM } from '@mikro-orm/postgresql';
 
 @Module({
-  imports: [
-    MikroOrmModule.forRoot(),
-    TeamModule,
-    UserModule,
-  ],
+  imports: [MikroOrmModule.forRoot(), TeamModule, UserModule],
   controllers: [AppController],
   providers: [AppService],
 })
@@ -20,4 +16,5 @@ export class AppModule {
 
   async onModuleInit(): Promise<void> {
     await this.orm.migrator.up();
-  }}
+  }
+}
