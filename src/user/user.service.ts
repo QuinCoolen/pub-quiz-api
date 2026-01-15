@@ -34,6 +34,22 @@ export class UserService {
     return user;
   }
 
+  async addUserToTeam(userId: string, teamId: string) {
+    const user = await this.userRepository.findOneOrFail({ id: userId });
+
+    if (!user) {
+      throw new NotFoundException();
+    }
+
+    const team = this.em.getReference('Team', teamId);
+
+    wrap(user).assign({ team });
+
+    await this.em.flush();
+
+    return user;
+  }
+
   async update(id: string, user: UpdateUserDto) {
     const exisitingUser = await this.userRepository.findOne({ id })
 
@@ -56,7 +72,7 @@ export class UserService {
     }
 
     await this.em.remove(user).flush();
-    
+
     return true;
   }
 }
