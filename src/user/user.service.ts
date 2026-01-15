@@ -1,11 +1,11 @@
 import { EntityManager, wrap } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable, NotFoundException } from '@nestjs/common';
+import argon2 from 'argon2';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 import { UserRepository } from './user.repository';
-
 @Injectable()
 export class UserService {
   constructor(
@@ -15,7 +15,15 @@ export class UserService {
   ) {}
 
   async create(user: CreateUserDto) {
-    const newUser = this.userRepository.create(user);
+    const { username, password, teamId } = user;
+
+    const passwordHash = await argon2.hash(password);
+
+    const newUser = this.userRepository.create({
+      username,
+      password: passwordHash,
+      team: teamId,
+    });
     await this.em.persist(newUser).flush();
     return newUser;
   }
