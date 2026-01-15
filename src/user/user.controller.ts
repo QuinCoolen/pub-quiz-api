@@ -23,6 +23,14 @@ export class UserController {
     return this.userService.findOne(id);
   }
 
+  @Patch(':userId/team/:teamId')
+  addUserToTeam(
+  @Param('userId') userId: string,
+  @Param('teamId') teamId: string,
+  ) {
+    return this.userService.addUserToTeam(userId, teamId);
+  }
+
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.userService.update(id, updateUserDto);
