@@ -2,6 +2,7 @@ import {
   Entity,
   EntityRepositoryType,
   ManyToOne,
+  OptionalProps,
   PrimaryKey,
   Property,
 } from '@mikro-orm/core';
@@ -11,6 +12,7 @@ import { UserRepository } from '../user.repository';
 @Entity({ repository: () => UserRepository })
 export class User {
   [EntityRepositoryType]?: UserRepository;
+  [OptionalProps]?: 'createdAt' | 'updatedAt' | 'team';
 
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
@@ -27,12 +29,6 @@ export class User {
   @Property({ hidden: true })
   password!: string;
 
-  @ManyToOne()
+  @ManyToOne({ nullable: true })
   team: Team;
-
-  constructor(username: string, hashedPassword: string, team: Team) {
-    this.username = username;
-    this.password = hashedPassword;
-    this.team = team;
-  }
 }

@@ -1,33 +1,62 @@
-import { EntityManager } from '@mikro-orm/core';
-import { Injectable } from '@nestjs/common';
+import { EntityManager, wrap } from '@mikro-orm/core';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { UserRepository } from './user.repository';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { User } from './entities/user.entity';
+import { InjectRepository } from '@mikro-orm/nestjs';
 
 @Injectable()
 export class UserService {
   constructor(
-    private readonly teamRepository: UserRepository,
+    @InjectRepository(User)
+    private readonly userRepository: UserRepository,
     private readonly em: EntityManager,
   ) {}
 
-  create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
+  async create(user: CreateUserDto) {
+    const newUser = this.userRepository.create(user)
+    await this.em.persist(newUser).flush();
+    return newUser;
   }
 
-  findAll() {
-    return this.teamRepository.findAll();
+  async findAll() {
+    return this.userRepository.findAll();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
+  async findOne(id: string) {
+    const user = await this.userRepository.findOne({ id });
+
+    if (!user) {
+      throw new NotFoundException();
+    }
+
+    return user;
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+  async update(id: string, user: UpdateUserDto) {
+    const exisitingUser = await this.userRepository.findOne({ id })
+
+    if (!exisitingUser) {
+      throw new NotFoundException();
+    }
+
+    wrap(exisitingUser).assign(user);
+
+    await this.em.flush();
+
+    return exisitingUser;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+  async remove(id: string) {
+    const user = await this.userRepository.findOne({ id });
+
+    if (!user) {
+      throw new NotFoundException();
+    }
+
+    await this.em.remove(user).flush();
+    
+    return true;
   }
 }
