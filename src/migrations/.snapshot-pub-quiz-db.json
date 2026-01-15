@@ -64,6 +64,7 @@
           "primary": false,
           "nullable": false,
           "length": 255,
+          "default": "'#FFFFFF'",
           "mappedType": "string"
         },
         "logo": {
@@ -72,8 +73,9 @@
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": true,
+          "nullable": false,
           "length": 255,
+          "default": "'images/placeholder.png'",
           "mappedType": "string"
         }
       },
@@ -163,7 +165,7 @@
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": false,
+          "nullable": true,
           "mappedType": "uuid"
         }
       },
@@ -193,6 +195,7 @@
             "id"
           ],
           "referencedTableName": "public.team",
+          "deleteRule": "set null",
           "updateRule": "cascade"
         }
       },

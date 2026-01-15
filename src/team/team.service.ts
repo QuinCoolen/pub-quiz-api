@@ -37,7 +37,7 @@ export class TeamService {
     const exisitingTeam = await this.teamRepository.findOne({ id })
 
     if (!exisitingTeam) {
-      throw new NotFoundException
+      throw new NotFoundException();
     }
 
     wrap(exisitingTeam).assign(team);
