@@ -17,7 +17,7 @@ import { TeamRepository } from '../team.repository';
 export class Team {
   [EntityRepositoryType]?: TeamRepository;
   [OptionalProps]?: 'createdAt' | 'updatedAt' | 'slug' | 'color' | 'logo';
-  
+
   @PrimaryKey({ type: 'uuid', defaultRaw: 'gen_random_uuid()' })
   id!: string;
 
@@ -39,14 +39,12 @@ export class Team {
   @Property()
   logo: string = 'images/placeholder.png';
 
-  @OneToMany(() => User, user => user.team, { hidden: true })
+  @OneToMany(() => User, (user) => user.team, { hidden: true })
   users = new Collection<User>(this);
 
   @BeforeCreate()
-  @BeforeUpdate ()
+  @BeforeUpdate()
   generateSlug() {
     this.slug = slug(this.name, { lower: true });
   }
-
-  
 }

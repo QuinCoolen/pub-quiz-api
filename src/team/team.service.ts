@@ -1,9 +1,9 @@
+import { EntityManager, EntityRepository, wrap } from '@mikro-orm/core';
+import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTeamDto } from './dto/create-team.dto';
-import { Team } from './entities/team.entity';
-import { InjectRepository } from '@mikro-orm/nestjs';
-import { EntityManager, EntityRepository, wrap } from '@mikro-orm/core';
 import { UpdateTeamDto } from './dto/update-team.dto';
+import { Team } from './entities/team.entity';
 
 @Injectable()
 export class TeamService {
@@ -14,7 +14,7 @@ export class TeamService {
   ) {}
 
   async create(team: CreateTeamDto) {
-    const newTeam = this.teamRepository.create(team)
+    const newTeam = this.teamRepository.create(team);
     await this.em.persist(newTeam).flush();
     return newTeam;
   }
@@ -34,14 +34,14 @@ export class TeamService {
   }
 
   async update(id: string, team: UpdateTeamDto) {
-    const exisitingTeam = await this.teamRepository.findOne({ id })
+    const exisitingTeam = await this.teamRepository.findOne({ id });
 
     if (!exisitingTeam) {
       throw new NotFoundException();
     }
 
     wrap(exisitingTeam).assign(team);
-    
+
     await this.em.flush();
 
     return exisitingTeam;
