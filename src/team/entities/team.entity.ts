@@ -1,5 +1,6 @@
 import {
   BeforeCreate,
+  BeforeUpdate,
   Collection,
   Entity,
   EntityRepositoryType,
@@ -35,14 +36,17 @@ export class Team {
   @Property()
   color: string = '#FFFFFF';
 
-  @Property({ nullable: true })
+  @Property()
   logo: string = 'images/placeholder.png';
 
   @OneToMany(() => User, user => user.team, { hidden: true })
   users = new Collection<User>(this);
 
   @BeforeCreate()
+  @BeforeUpdate ()
   generateSlug() {
     this.slug = slug(this.name, { lower: true });
   }
+
+  
 }
