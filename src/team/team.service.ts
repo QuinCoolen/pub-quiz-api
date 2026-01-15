@@ -2,7 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { Team } from './entities/team.entity';
 import { InjectRepository } from '@mikro-orm/nestjs';
-import { EntityManager, EntityRepository } from '@mikro-orm/core';
+import { EntityManager, EntityRepository, wrap } from '@mikro-orm/core';
+import { UpdateTeamDto } from './dto/update-team.dto';
 
 @Injectable()
 export class TeamService {
@@ -15,7 +16,7 @@ export class TeamService {
   async create(team: CreateTeamDto) {
     const newTeam = this.teamRepository.create(team)
     await this.em.persist(newTeam).flush();
-    return team;
+    return newTeam;
   }
 
   async findAll() {
@@ -23,9 +24,7 @@ export class TeamService {
   }
 
   async findOne(id: string) {
-    const team = await this.teamRepository.findOne({
-      id,
-    });
+    const team = await this.teamRepository.findOne({ id });
 
     if (!team) {
       throw new NotFoundException();
@@ -34,11 +33,29 @@ export class TeamService {
     return team;
   }
 
-  async update(id: number) {
-    return `This action updates a #${id} team`;
+  async update(id: string, team: UpdateTeamDto) {
+    const exisitingTeam = await this.teamRepository.findOne({ id })
+
+    if (!exisitingTeam) {
+      throw new NotFoundException
+    }
+
+    wrap(exisitingTeam).assign(team);
+    
+    await this.em.flush();
+
+    return exisitingTeam;
   }
 
-  async remove(id: number) {
-    return `This action removes a #${id} team`;
+  async remove(id: string) {
+    const team = await this.teamRepository.findOne({ id });
+
+    if (!team) {
+      throw new NotFoundException();
+    }
+
+    await this.em.remove(team).flush();
+
+    return true;
   }
 }
