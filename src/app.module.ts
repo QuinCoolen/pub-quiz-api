@@ -1,13 +1,19 @@
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { MikroORM } from '@mikro-orm/postgresql';
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TeamModule } from './team/team.module';
 import { UserModule } from './user/user.module';
 
 @Module({
-  imports: [MikroOrmModule.forRoot(), TeamModule, UserModule],
+  imports: [
+    MikroOrmModule.forRoot(),
+    ConfigModule.forRoot({ isGlobal: true }),
+    TeamModule,
+    UserModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
