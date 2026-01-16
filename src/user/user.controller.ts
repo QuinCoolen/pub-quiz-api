@@ -1,43 +1,61 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { UserService } from './user.service';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
+import { LoginUserDto } from './dto/login-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { ApiBody, ApiOperation } from '@nestjs/swagger';
+import { UserService } from './user.service';
 
 @Controller('user')
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post()
-  create(@Body() createUserDto: CreateUserDto) {
+  async create(@Body() createUserDto: CreateUserDto) {
     return this.userService.create(createUserDto);
   }
 
+  @Post('login')
+  async login(@Body() loginUserDto: LoginUserDto) {
+    const foundUser = await this.userService.findOne(loginUserDto);
+
+    const token = await this.userService.generateJWT(foundUser);
+    const { username, team } = foundUser;
+    const user = { username, team, token };
+    return user;
+  }
+
   @Get()
-  findAll() {
+  async findAll() {
     return this.userService.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.userService.findOne(id);
+  async findById(@Param('id') id: string) {
+    return this.userService.findById(id);
   }
 
   @Patch(':userId/team/:teamId')
-  addUserToTeam(
-  @Param('userId') userId: string,
-  @Param('teamId') teamId: string,
+  async addUserToTeam(
+    @Param('userId') userId: string,
+    @Param('teamId') teamId: string,
   ) {
     return this.userService.addUserToTeam(userId, teamId);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+  async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.userService.update(id, updateUserDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  async remove(@Param('id') id: string) {
     return this.userService.remove(id);
   }
 }
