@@ -24,10 +24,12 @@ export class UserController {
   @Post('login')
   async login(@Body() loginUserDto: LoginUserDto) {
     const foundUser = await this.userService.findOne(loginUserDto);
+    const { username, team } = foundUser;
 
     const token = await this.userService.generateJWT(foundUser);
-    const { username, team } = foundUser;
+
     const user = { username, team, token };
+    
     return user;
   }
 
