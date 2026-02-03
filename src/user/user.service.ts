@@ -112,6 +112,11 @@ export class UserService {
 
   generateJWT(user: User) {
     const rawJWTSecret = this.configService.get<string>('JWT_SECRET');
+
+    if (!rawJWTSecret) {
+      throw new Error('JWT_SECRET environment variable is not configured');
+    }
+
     const jwtSecret = new TextEncoder().encode(rawJWTSecret);
 
     return new SignJWT({
