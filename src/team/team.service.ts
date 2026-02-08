@@ -1,9 +1,9 @@
-import { EntityManager, EntityRepository, wrap } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTeamDto } from './dto/create-team.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
 import { Team } from './entities/team.entity';
+import { wrap, EntityManager, EntityRepository } from '@mikro-orm/postgresql';
 
 @Injectable()
 export class TeamService {
